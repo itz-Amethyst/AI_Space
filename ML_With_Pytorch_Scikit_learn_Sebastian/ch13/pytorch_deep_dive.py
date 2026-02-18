@@ -1,4 +1,5 @@
 # %%
+import os
 from torch.utils.data import random_split
 from torch.utils.data import DataLoader
 from torch.utils.data import TensorDataset
@@ -53,9 +54,13 @@ print(w)
 class MyModule(nn.Module):
     def __init__(self):
         super().__init__()
-        self.w1 = torch.empty(2, 3, requires_grad=True)
+        self.w1 = nn.Parameter(torch.empty(2,3))
+        self.w2 = nn.Parameter(torch.empty(1,2))
+
+        self._init_weights()
+
+    def _init_weights(self):
         nn.init.xavier_normal_(self.w1)
-        self.w2 = torch.empty(1, 2, requires_grad=True)
         nn.init.xavier_normal_(self.w2)
 
 
@@ -112,7 +117,7 @@ def train(model, num_epochs, train_dl, x_valid, y_valid):
             loss_hist_train[epoch] += loss.item()
             is_correct = ((pred >= 0.5).float() == y_batch).float()
             accuracy_hist_train[epoch] += is_correct.mean()
-        loss_hist_train[epoch] /= n_train
+        loss_hist_train[epoch] /= n_train / batch_size
         accuracy_hist_train[epoch] /= n_train / batch_size
         pred = model(x_valid)[:, 0]
         loss = loss_fn(pred, y_valid)
@@ -157,12 +162,20 @@ class MyModule(nn.Module):
 
     def predict(self, x):
         x = torch.tensor(x, dtype=torch.float32)
-        with torch.no_grad():
-            pred = self.forward(x)[:, 0]
-        return (pred >= 0.5).int().numpy()
+        pred = self.forward(x)[:, 0]
+        return (pred >= 0.5).float()
+
+def init_weights(m):
+    if isinstance(m, (nn.Linear, nn.Conv1d, nn.Conv2d)):
+        nn.init.xavier_normal_(m.weight)
+        if m.bias is not None:
+            nn.init.zeros_(m.bias)
 
 
 model = MyModule()
+model.apply(init_weights)
+loss_fn = nn.BCELoss()
+optimizer = torch.optim.SGD(model.parameters(), lr=0.015)
 history = train(model, num_epochs, train_dl, x_valid, y_valid)
 fig = plt.figure(figsize=(16, 4))
 ax = fig.add_subplot(1, 3, 1)
@@ -177,7 +190,7 @@ plt.legend(["Train acc.", "Validation acc."], fontsize=15)
 ax.set_xlabel("Epochs", size=15)
 ax = fig.add_subplot(1, 3, 3)
 plot_decision_regions(
-    X=x_valid.numpy(), y=y_valid.numpy().astype(np.integer), clf=model
+    X=x_valid.numpy(), y=y_valid.numpy().astype(np.int64), clf=model
 )
 ax.set_xlabel(r"$x_1$", size=15)
 ax.xaxis.set_label_coords(1, -0.025)
@@ -284,12 +297,19 @@ with torch.no_grad():
 
 # %%
 ### MNIST Classification
-image_path ="./ML_With_Pytorch_Scikit_learn_Sebastian/ch13"
+base_path = os.getcwd()
+
+if 'ML_With_Pytorch_Scikit_learn_Sebastian' in base_path:
+    chapter_path = os.path.join(base_path, 'ch13')
+else:
+    chapter_path = os.path.join(base_path, 'ML_With_Pytorch_Scikit_learn_Sebastian', 'ch13')
+
+print("Using chapter path:", chapter_path)
 transform = transforms.Compose([
     transforms.ToTensor()
 ])
-mnist_train_dataset = torchvision.datasets.MNIST(root=image_path, train=True, transform=transform,download=False)
-mnist_test_dataset = torchvision.datasets.MNIST(root=image_path, train=False, transform=transform,download=False)
+mnist_train_dataset = torchvision.datasets.MNIST(root=chapter_path, train=True, transform=transform,download=True)
+mnist_test_dataset = torchvision.datasets.MNIST(root=chapter_path, train=False, transform=transform,download=True)
 batch_size = 64
 torch.manual_seed(1)
 train_dl = DataLoader(mnist_train_dataset, batch_size, shuffle=True)
@@ -325,14 +345,10 @@ for epoch in range(num_epochs):
 
 
 # %%
-mnistclassifier = MultiLayerPreceptron()
+mnistclassifier = MultiLayerPerceptron()
 torch.manual_seed(1)
 mnist_dm = MnistDataModule()
-
-if torch.cuda.is_available():
-    trainer = pl.Trainer(max_epochs=10, gpus=1)
-else:
-    trainer = pl.Trainer(max_epochs=10)
+trainer = pl.Trainer(max_epochs=10)
 trainer.fit(model=mnistclassifier, datamodule=mnist_dm)
 
 %load_ext tensorboard

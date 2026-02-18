@@ -8,9 +8,9 @@ class MultiLayerPerceptron(pl.LightningModule):
     def __init__(self, image_shape=(1, 28, 28), hidden_units=(32, 16)):
         super().__init__()
 
-        self.train_acc = Accuracy()
-        self.valid_acc = Accuracy()
-        self.test_acc = Accuracy()
+        self.train_acc = Accuracy(task='multiclass', num_classes=10)
+        self.valid_acc = Accuracy(task='multiclass', num_classes=10)
+        self.test_acc = Accuracy(task='multiclass', num_classes=10)
 
         input_size = image_shape[0] * image_shape[1] * image_shape[2]
         all_layers = [nn.Flatten()]
