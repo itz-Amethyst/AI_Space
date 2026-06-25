@@ -6,7 +6,6 @@ from sklearn.svm import SVC
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from ML_With_Pytorch_Scikit_learn_Sebastian.ch03.logistic_np import LogisticRegressionGD
-from sklearn.
 from ML_With_Pytorch_Scikit_learn_Sebastian.ch02.plot_util import plot_decision_regions
 import matplotlib.pyplot as plt
 from sklearn.metrics import accuracy_score
@@ -114,9 +113,7 @@ y_train_01_subset = y_train[(y_train == 0) | (y_train == 1)]
 
 lrgd = LogisticRegressionGD(eta=0.3, n_iter=1000, random_state=1)
 lrgd.fit(X_train_01_subset, y_train_01_subset)
-plot_decision_regions(
-    X=X_train_01_subset, y=y_train_01_subset, classifier=lrgd
-)
+plot_decision_regions(X=X_train_01_subset, y=y_train_01_subset, classifier=lrgd)
 
 plt.xlabel("Petal length")
 plt.ylabel("Petal width")
@@ -196,7 +193,6 @@ plt.tight_layout()
 plt.show()
 
 
-
 # %%
 svm = SVC(kernel="rbf", random_state=1, gamma=0.10, C=10.0)
 svm.fit(X_xor, y_xor)
@@ -214,13 +210,12 @@ plt.tight_layout()
 plt.show()
 
 
-
 # %% [markdown]
 # ## Testing different gamma hyperparameter and see it's influence
 
 # %%
 # Perfect gamma value
-svm = SVC(kernel='rbf', random_state=1, gamma=0.2, C=1.0)
+svm = SVC(kernel="rbf", random_state=1, gamma=0.2, C=1.0)
 svm.fit(X_train_std, y_train)
 plot_decision_regions(
     X_combined_std,
@@ -237,7 +232,7 @@ plt.show()
 
 # %%
 # Bad gamma value
-svm = SVC(kernel='rbf', random_state=1, gamma=100, C=1.0)
+svm = SVC(kernel="rbf", random_state=1, gamma=100, C=1.0)
 svm.fit(X_train_std, y_train)
 plot_decision_regions(
     X_combined_std,
@@ -250,6 +245,7 @@ plt.ylabel("Petal width")
 plt.legend(loc="upper left")
 plt.tight_layout()
 plt.show()
+
 
 # %%
 def gini(p):
@@ -297,15 +293,17 @@ plt.ylabel("impurity index")
 plt.show()
 
 # %% [markdown]
-# ## Building a decision tree 
+# ## Building a decision tree
 
 # %%
-tree_model = DecisionTreeClassifier(criterion='gini', max_depth = 4, random_state=1)
+tree_model = DecisionTreeClassifier(criterion="gini", max_depth=4, random_state=1)
 
 tree_model.fit(X_train, y_train)
 X_combined = np.vstack((X_train, X_test))
 y_combined = np.hstack((y_train, y_test))
-plot_decision_regions(X_combined, y_combined, classifier=tree_model,  test_idx=range(105, 150))
+plot_decision_regions(
+    X_combined, y_combined, classifier=tree_model, test_idx=range(105, 150)
+)
 plt.xlabel("Petal length")
 plt.ylabel("Petal width")
 plt.legend(loc="upper left")
@@ -314,18 +312,18 @@ plt.show()
 
 
 # %%
-feature_names = ["Sepal length", 'Sepal width', 'Petal length', 'Petal width']
-tree.plot_tree(tree_model, feature_names = feature_names, filled=True)
-plt.show();
-
-
+feature_names = ["Sepal length", "Sepal width", "Petal length", "Petal width"]
+tree.plot_tree(tree_model, feature_names=feature_names, filled=True)
+plt.show()
 # %%
 # Random forest
 # n_estimators is the number of decision trees
 forest = RandomForestClassifier(n_estimators=25, random_state=1, n_jobs=3)
 forest.fit(X_train, y_train)
 
-plot_decision_regions(X_combined, y_combined, classifier=forest,  test_idx=range(105, 150))
+plot_decision_regions(
+    X_combined, y_combined, classifier=forest, test_idx=range(105, 150)
+)
 plt.xlabel("Petal length")
 plt.ylabel("Petal width")
 plt.legend(loc="upper left")
@@ -338,10 +336,12 @@ plt.show()
 
 
 # %%
-knn = KNeighborsClassifier(n_neighbors=5, p=2, metric='minkowski')
+knn = KNeighborsClassifier(n_neighbors=5, p=2, metric="minkowski")
 knn.fit(X_train_std, y_train)
 
-plot_decision_regions(X_combined_std, y_combined, classifier=knn, test_idx=range(105, 150))
+plot_decision_regions(
+    X_combined_std, y_combined, classifier=knn, test_idx=range(105, 150)
+)
 plt.xlabel("Petal length")
 plt.ylabel("Petal width")
 plt.legend(loc="upper left")
