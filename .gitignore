@@ -1,0 +1,23 @@
+# Ignore IDE specific files
+.idea/
+.vscode/
+
+# Ignore build artifacts
+build/
+dist/
+
+# Ignore dependency directories
+node_modules/
+
+# Ignore temporary run directories
+**/runs
+
+# Ignore all .txt files anywhere
+*.txt
+
+# Ignore directories with these names anywhere in the repository
+**/test/
+**/train/
+**/raw/
+**/dataset/
+**/datasets/
