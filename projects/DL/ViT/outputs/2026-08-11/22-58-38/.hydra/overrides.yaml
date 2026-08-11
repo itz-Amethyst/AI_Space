@@ -1,0 +1,4 @@
+- optimizer.lr=0.0003
+- model.number_of_encoder=6
+- model.heads=12
+- model.embedding_dims=384
